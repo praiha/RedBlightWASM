@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>RED BLIGHT</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background: #060912;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+        }
+        #glcanvas {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            display: block;
+            overflow: hidden;
+            position: fixed;
+            inset: 0;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+            background: #060912;
+        }
+        #loading-overlay {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #0e1728 0%, #060912 75%);
+            color: #4de8ff;
+            letter-spacing: 0.14em;
+            font-weight: 700;
+            font-size: 16px;
+            z-index: 20;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        #loading-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        #loading-sub {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #93b4cc;
+            letter-spacing: 0.08em;
+            font-weight: 500;
+        }
+        #rotate-hint {
+            display: none;
+            position: fixed;
+            left: 50%;
+            bottom: 14px;
+            transform: translateX(-50%);
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(8, 14, 28, 0.82);
+            border: 1px solid rgba(77, 232, 255, 0.45);
+            color: #bfefff;
+            font-size: 12px;
+            letter-spacing: 0.06em;
+            z-index: 15;
+            pointer-events: none;
+        }
+        @media (orientation: portrait) and (pointer: coarse) {
+            #rotate-hint {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="glcanvas" tabindex="1"></canvas>
+    <div id="loading-overlay">
+        <div>RED BLIGHT // LOADING WEBASSEMBLY...</div>
+        <div id="loading-sub">TAP SCREEN ONCE LOADED TO ENABLE SOUND</div>
+    </div>
+    <div id="rotate-hint">ROTATE IPAD TO LANDSCAPE FOR BEST CONTROLS</div>
+    <script src="mq_js_bundle.js"></script>
+    <script>
+        document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
+        document.addEventListener("gesturechange", function (e) { e.preventDefault(); }, { passive: false });
+
+        load("red-blight.wasm");
+
+        (function waitForCanvasRender() {
+            var canvas = document.getElementById("glcanvas");
+            var overlay = document.getElementById("loading-overlay");
+            var check = setInterval(function () {
+                if (canvas && canvas.width > 0 && canvas.height > 0 && window.wasm_memory) {
+                    overlay.classList.add("hidden");
+                    clearInterval(check);
+                }
+            }, 150);
+            setTimeout(function () {
+                overlay.classList.add("hidden");
+                clearInterval(check);
+            }, 15000);
+        })();
+    </script>
+</body>
+</html>
