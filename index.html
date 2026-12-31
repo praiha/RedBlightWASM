@@ -94,10 +94,53 @@
     <div id="rotate-hint">ROTATE IPAD TO LANDSCAPE FOR BEST CONTROLS</div>
     <script src="mq_js_bundle.js"></script>
     <script>
+        (function () {
+            var PREFIX = "red_blight:";
+            function utf8Bytes(str) {
+                return new TextEncoder().encode(str);
+            }
+            miniquad_add_plugin({
+                name: "red_blight_storage",
+                version: 1,
+                register_plugin: function (importObject) {
+                    importObject.env.rb_storage_set = function (kPtr, kLen, vPtr, vLen) {
+                        try {
+                            var key = UTF8ToString(kPtr, kLen);
+                            var val = UTF8ToString(vPtr, vLen);
+                            window.localStorage.setItem(PREFIX + key, val);
+                        } catch (e) {}
+                    };
+                    importObject.env.rb_storage_len = function (kPtr, kLen) {
+                        try {
+                            var key = UTF8ToString(kPtr, kLen);
+                            var val = window.localStorage.getItem(PREFIX + key);
+                            if (val === null) return -1;
+                            return utf8Bytes(val).length;
+                        } catch (e) {
+                            return -1;
+                        }
+                    };
+                    importObject.env.rb_storage_read = function (kPtr, kLen, outPtr, outCap) {
+                        try {
+                            var key = UTF8ToString(kPtr, kLen);
+                            var val = window.localStorage.getItem(PREFIX + key);
+                            if (val === null) return -1;
+                            var bytes = utf8Bytes(val);
+                            var n = Math.min(bytes.length, outCap);
+                            new Uint8Array(wasm_memory.buffer, outPtr, n).set(bytes.subarray(0, n));
+                            return n;
+                        } catch (e) {
+                            return -1;
+                        }
+                    };
+                }
+            });
+        })();
+
         document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
         document.addEventListener("gesturechange", function (e) { e.preventDefault(); }, { passive: false });
 
-        load("red-blight.wasm");
+        load("red-blight.wasm?v=1798709455");
 
         (function waitForCanvasRender() {
             var canvas = document.getElementById("glcanvas");
